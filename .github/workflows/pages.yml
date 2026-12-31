@@ -1,4 +1,4 @@
-# Builds the new SolidCutlist app and publishes it. If a test or the build fails, the old state stays online.
+# The test app is not published here any more: this puts an empty site online, so every address answers "not found".
 name: Publish
 on:
   push:
@@ -12,31 +12,15 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - id: next
-        run: echo "ref=$(tr -d '[:space:]' < next.ref)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
-        with:
-          repository: beermarkus-tech/SolidCutlist
-          ref: ${{ steps.next.outputs.ref }}
-          path: app
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm ci && npm test && node build-next.js ../site
-        working-directory: app
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
   deploy:
-    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - run: mkdir site && touch site/.nojekyll && echo empty > site/empty.txt
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
       - id: deployment
         uses: actions/deploy-pages@v4
